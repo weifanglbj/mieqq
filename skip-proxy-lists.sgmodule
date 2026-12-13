@@ -1,7 +1,7 @@
 #!name=Skip Proxy For My Banks
 #!desc=针对本人常用银行与支付应用调整代理行为；不隐藏 Surge 的 VPN/TUN 接口
 
-# 适用：中国农业银行、中国建设银行、山东农商银行、中国工商银行、京东金融、支付宝。
+# 适用：中国农业银行、中国建设银行、山东农商银行、中国工商银行、京东金融/京东支付、支付宝。
 # 不包含邮储银行。
 #
 # 重要：本模块只改变“请求如何出网”，不能隐藏 iOS 的 utun/VPN 接口。
@@ -12,11 +12,11 @@
 [General]
 
 # ---- skip-proxy：让请求绕过 HTTP 代理处理，直接交给直连链路 ----
-skip-proxy = %APPEND% www.abchina.com.cn,www.abchina.com,yunbusiness.ccb.com,ibsbjstar.ccb.com.cn,www.ccb.com,mbs.ccb.com,www.sdrcu.com,www.sdnxs.com,mybank.sdrcu.com,ebank.sdrcu.com,mbc.sdrcu.com,www.icbc.com.cn,m.icbc.com.cn,mybank.icbc.com.cn,jr.jd.com,www.alipay.com,my.alipay.com
+skip-proxy = %APPEND% www.abchina.com.cn,www.abchina.com,yunbusiness.ccb.com,ibsbjstar.ccb.com.cn,www.ccb.com,mbs.ccb.com,www.sdrcu.com,www.sdnxs.com,mybank.sdrcu.com,ebank.sdrcu.com,mbc.sdrcu.com,www.icbc.com.cn,m.icbc.com.cn,mybank.icbc.com.cn,jr.jd.com,jd.com,*.jd.com,jdpay.com,www.alipay.com,my.alipay.com,alipay.com,alipay.cn,alipayobjects.com
 
 # ---- always-real-ip：让 DNS 返回真实地址，避免 App 把假 IP 当成代理特征 ----
 # 只对已确认使用 fake-ip 会被识别的入口开启；不确定的主机不要放进来。
-always-real-ip = %APPEND% www.abchina.com.cn,yunbusiness.ccb.com,ibsbjstar.ccb.com.cn,www.sdrcu.com,mybank.sdrcu.com,mbc.sdrcu.com,m.icbc.com.cn,mybank.icbc.com.cn
+always-real-ip = %APPEND% www.abchina.com.cn,yunbusiness.ccb.com,ibsbjstar.ccb.com.cn,www.sdrcu.com,mybank.sdrcu.com,mbc.sdrcu.com,m.icbc.com.cn,mybank.icbc.com.cn,jr.jd.com,jdpay.com
 
 # ---- bypass-tun：默认不开启 ----
 # 一旦开启，这些域名的请求会脱离 TUN，规则、MITM、重写、脚本全部失效。
@@ -26,14 +26,17 @@ always-real-ip = %APPEND% www.abchina.com.cn,yunbusiness.ccb.com,ibsbjstar.ccb.c
 # ---- 分类说明 ----
 # 农业银行：www.abchina.com.cn 官网/手机银行入口；www.abchina.com 国际站备用入口。
 #   原文件里的 msmp.abchina.com.cn 是接口，已不再 REJECT，只允许它走正常直连。
-# 建设银行：yunbusiness.ccb.com 建行生活；ibsbjstar.ccb.com.cn 手机银行接口用主机。
-#   不收录 ccb.com / *.ccb.com 整域，避免把建行官网、CDN 和其他业务一起劫持。
+# 建设银行：yunbusiness.ccb.com 建行生活；ibsbjstar.ccb.com.cn 手机银行接口用主机；
+#   www.ccb.com 官网；mbs.ccb.com 手机银行服务入口。
+#   仍未收录 ccb.com.cn 整域通配，避免把建行接口与官网之外的业务一起直连。
 # 山东农商银行：sdrcu.com 与 sdnxs.com 是山东农信官方公布的网银入口。
 #   手机银行 mbc.sdrcu.com、个人网银 mybank.sdrcu.com、企业网银 ebank.sdrcu.com。
 # 中国工商银行：icbc.com.cn 系列入口，m.icbc.com.cn 手机站、mybank.icbc.com.cn 网银。
-# 京东金融：jr.jd.com 金融入口；京东支付 jdpay.com 仅在你确认需要时再单独加。
-# 支付宝：www.alipay.com、my.alipay.com 为支付宝登录与个人中心入口。
-#   未收录 alipayobjects.com，因为它是蚂蚁生态共享资源，很多网站都在引用。
+# 京东金融/京东支付：jr.jd.com 金融入口；jd.com 与 *.jd.com 是京东主域（你已确认需要）；
+#   jdpay.com 为京东支付。注意：jd.com 整域直连会同时影响京东商城、图床、CDN 等请求。
+# 支付宝：alipay.com / alipay.cn 全部子域已覆盖支付宝登录、个人中心与支付入口；
+#   alipayobjects.com 是蚂蚁生态共享资源（你已确认需要）。
+#   注意：很多网站引用 Ant Design 等资源也走 alipayobjects.com，开启后这些请求也会直连。
 #
 # 维护：
 # 1. 新增域名前先确认归属，避免收录公共 CDN、集团根域、统计域名。
