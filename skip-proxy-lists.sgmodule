@@ -1,27 +1,25 @@
-#!name=Skip Proxy And Real-IP Lists
-#!desc=跳过部分应用的代理检测
+#!name=Skip Proxy For Selected Apps
+#!desc=仅对已确认的应用专用域名调整代理行为；不隐藏 Surge 的 VPN/TUN 接口
 
-[Rule]
-DOMAIN,msmp.abchina.com.cn,REJECT
+# 说明：本模块只放入已确认的专用域名。
+# 不要把 www.baidu.com、www.163.com 或整个 ccb.com/ccb.com.cn 加入这里，
+# 这些是公共域名/整组域名，容易影响其他 App 和网站。
+# 如需排查某个 App，请一次只启用一种设置，并查看 Surge 最近请求。
 
 [General]
-skip-proxy = %APPEND% www.baidu.com,yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,id6.me,www.163.com,ccb.com,*.ccb.com,ccb.com.cn,*.ccb.com.cn
-always-real-ip = %APPEND% easy-login.10099.com.cn,*-update.xoyocdn.com,id6.me,open.e.189.cn,ccb.com,*.ccb.com,ccb.com.cn,*.ccb.com.cn
-bypass-tun = %APPEND% ccb.com,*.ccb.com,ccb.com.cn,*.ccb.com.cn
+# 仅保留应用专用或登录专用主机。
+# skip-proxy 不等于关闭 Surge，也不能消除 iOS 的 VPN/utun 检测。
+skip-proxy = %APPEND% yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,easy-login.10099.com.cn,id6.me,open.e.189.cn
 
-# www.baidu.com：网上国网、多看阅读、顺丰金融、广东农信、丰云行、中国银行缤纷生活、通信行程卡app、趣智校园、趣听音乐、光大手机银行、掌上12333、沃视频
-# yunbusiness.ccb.com 建行生活
-# ccb.com, *.ccb.com：中国建设银行手机银行
-# ccb.com.cn, *.ccb.com.cn：建行手机银行接口域名（如 ibsbjstar.ccb.com.cn）
-# 建行域名加入 always-real-ip：防止 App 通过假 IP 识别代理（参考农行 fakeip 检测）
-# bypass-tun：建行流量完全绕开 TUN 接口（手册建议 skip-proxy 与 bypass-tun 配合使用）
-# wxh.wo.cn：沃小号
-# gate.lagou.com：拉勾招聘
-# www.abchina.com.cn 中国农业银行
-# www.shanbay.com 扇贝单词消息中心
-# www.google.com 成都公积金
-# login-service.mobile-bank.psbc.com,mobile-bank.psbc.com 中国邮政储蓄银行
-# easy-login.10099.com.cn 中国广电
-# *-update.xoyocdn.com 剑网三无界
-# id6.me 中国电信一键登陆
-# www.163.com 交管12123
+# 仅对已确认需要原始 DNS 地址的专用域名使用 always-real-ip。
+# 它不能隐藏 VPN/TUN，也不能解决证书固定或 App 自身的 VPN 检测。
+always-real-ip = %APPEND% easy-login.10099.com.cn,id6.me,open.e.189.cn
+
+# 暂不启用 bypass-tun：它会让请求脱离 TUN，可能导致规则、MITM、重写和脚本失效。
+# 只有在确认目标 App 必须绕过 TUN 且已接受这些副作用时，才单独测试。
+
+# 维护说明：
+# 1. 新增域名前，先在 Surge 最近请求中确认它确实属于目标 App。
+# 2. 优先使用应用专用主机，不要使用公共根域或整组通配符。
+# 3. 每次只修改一类设置，并在真实设备上验证登录、首页、支付和退出流程。
+# 4. 关闭模块即可回退；本模块不包含 REJECT 规则。
