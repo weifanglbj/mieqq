@@ -5,9 +5,15 @@
 # 不包含邮储银行。
 #
 # 重要：本模块只改变“请求如何出网”，不能隐藏 iOS 的 utun/VPN 接口。
-# 银行 App 若提示“检测到 VPN/代理”，多数是接口级检测，只能点继续或临时关闭 Surge。
 # skip-proxy / always-real-ip / bypass-tun 都会让这些域名的 MITM、重写、脚本、去广告失效。
 # 每个域名前先在 Surge “最近请求” 中确认它真属于目标 App，再决定是否加入。
+
+[Rule]
+# 农行代理检测拦截（关键，勿删）：
+# 农行 App 会探测 msmp.abchina.com.cn，并按探测结果判断是否处于 VPN 环境。
+# 实测：此规则存在时农行可正常使用；删除后农行强制退出。
+# 仅拦截这一个探测域名，不影响农行其它业务域名。
+DOMAIN,msmp.abchina.com.cn,REJECT
 
 [General]
 
@@ -25,7 +31,7 @@ always-real-ip = %APPEND% www.abchina.com.cn,yunbusiness.ccb.com,ibsbjstar.ccb.c
 
 # ---- 分类说明 ----
 # 农业银行：www.abchina.com.cn 官网/手机银行入口；www.abchina.com 国际站备用入口。
-#   原文件里的 msmp.abchina.com.cn 是接口，已不再 REJECT，只允许它走正常直连。
+#   msmp.abchina.com.cn 是代理探测接口，已在 [Rule] 中 REJECT，用于绕过农行强制退出。
 # 建设银行：yunbusiness.ccb.com 建行生活；ibsbjstar.ccb.com.cn 手机银行接口用主机；
 #   www.ccb.com 官网；mbs.ccb.com 手机银行服务入口。
 #   仍未收录 ccb.com.cn 整域通配，避免把建行接口与官网之外的业务一起直连。
@@ -41,4 +47,5 @@ always-real-ip = %APPEND% www.abchina.com.cn,yunbusiness.ccb.com,ibsbjstar.ccb.c
 # 维护：
 # 1. 新增域名前先确认归属，避免收录公共 CDN、集团根域、统计域名。
 # 2. 一次只改一类设置，修改后在真实设备验证登录、首页、转账、支付、退出。
-# 3. 关闭模块即可完全回退；本模块不包含 REJECT 规则，不会静默拦截任何流量。
+# 3. 银行模块的 REJECT 只应针对已确认的探测接口，不要随意扩大。
+# 4. 关闭模块即可回退。
